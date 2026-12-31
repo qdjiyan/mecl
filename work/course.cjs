@@ -11,7 +11,7 @@ const time=terms.find(t=>/^\d\d:\d\d:\d\d$/.test(t))
 const words=terms.filter(t=>t!==lecture&&t!==time).map(norm)
 const ids=Array.from({length:53},(_,i)=>'L'+String(i+1).padStart(2,'0'))
 const id=lecture?'L'+lecture.slice(1).padStart(2,'0'):null
-const files=['guide.md','cases/README.md','../规则与判例.md','../任务表.md',...ids.map(k=>k+'.md'),'checks.md']
+const files=['guide.md','media/README.md','cases/README.md','../validation/corrections.md','../规则与判例.md','../任务表.md',...ids.map(k=>k+'.md'),'checks.md']
 const matches=[]
 let spans=0,questions=0,corrections=0
 if(!terms.length&&!check){
