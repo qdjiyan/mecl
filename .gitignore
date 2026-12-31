@@ -1,0 +1,11 @@
+results/
+node_modules/
+.env*
+*.zip
+__pycache__/
+/outputs/第44版全市场复核.html
+*.pem
+*.key
+*.pfx
+.DS_Store
+Thumbs.db

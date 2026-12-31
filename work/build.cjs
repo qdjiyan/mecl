@@ -1,0 +1,6 @@
+const fs=require('node:fs')
+const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
+let src=read('view44.html')
+for(const [key,f] of Object.entries({BASE:'seg39.js',TRIAL:'seg44.js',OVERLAY:'overlay39.js',DATA:'quotes44.json'}))
+ src=src.replace('/*'+key+'*/',()=>read(f))
+fs.writeFileSync(__dirname+'/../outputs/第44版全市场复核.html',src)

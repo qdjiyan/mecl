@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 44 版 · 日线复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#1d3644;font:14px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:#112f3d;color:white}main,.head{max-width:1480px;margin:auto;padding:14px 3% 22px}.head{padding-block:18px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:21px}h3{font-size:16px}small,.muted{color:#637987;font-size:13px}.head small{color:#b5d8db}button,input,select{font:inherit;color:inherit;border:1px solid #ccd8dc;background:white;border-radius:6px;padding:5px 10px;max-width:100%}button{cursor:pointer;white-space:nowrap}button:hover,button.active,select:focus{border-color:#137b76;color:#00625d;background:#ebf9f5}button:disabled{opacity:.45}input[type=checkbox],input[type=range]{accent-color:#08796f}input[type=range]{flex:1;min-width:120px}label{display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.push{margin-left:auto}.paper{background:white;border:1px solid #dde5e8;border-radius:10px;padding:14px 18px;margin:12px 0}#search{width:200px;color:#193141}.lookup{position:relative}#matches{position:absolute;right:0;top:100%;background:white;border-radius:6px;color:#183744;z-index:12;box-shadow:0 7px 22px #112f3d33;max-height:320px;overflow:auto;width:245px}#matches button{display:block;border:0;width:100%;text-align:left;padding:8px}#legend{padding:10px 0 5px;gap:15px}#chart{min-height:265px;touch-action:pan-y}svg{width:100%;display:block}#read{font-size:13px;min-height:24px;color:#455e70;border-top:1px solid #e6edf0;padding-top:6px}#gap{color:#af4f24;font-weight:bold}.strip{margin-top:10px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.twocol article{margin:0;min-width:0}.scroll{overflow:auto;max-height:315px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:13px}td,th{border-bottom:1px solid #e8eff1;padding:7px 6px}th{position:sticky;top:0;background:#f5f9f9;color:#43606e;font-weight:500}td button{padding:2px 6px;border:0;background:#eef4f6;color:#1b546e}b,.green{color:#007466}.amber{color:#ae5419}.blue{color:#286998}article h3{margin-bottom:8px}summary{font-weight:bold;cursor:pointer}details p{margin:7px 0}#stats{line-height:1.9}#path{font-size:13px;overflow-wrap:anywhere}#dates button{padding:3px 7px;font-size:13px}#dates{margin-top:7px}.head a{color:#b0ede3}.light{background:#f4f8fa;border-radius:6px;padding:8px 11px;margin-top:10px}.warn{padding:6px 10px;background:#fff2de;color:#934012;border-radius:6px}a{color:#08736b;text-decoration:none}a:hover{text-decoration:underline}@media(max-width:920px){.twocol{grid-template-columns:1fr}.paper{padding:12px}.push{margin-left:0}#matches{left:0}#legend{gap:7px}h2{font-size:18px}main{padding:10px}}
+</style>
+<header><div class="head row"><div><h1>日线复核　<span style="color:#88dbca">44</span></h1><small>摩尔缠论　/　5,216 只　/　固定前复权 · 截至 2026-12-11</small></div><div class="push row"><a href="第44版全市场差异.csv">全市场差异 ↗</a><div class="lookup"><input type="search" id="search" autocomplete="off" placeholder="输入代码或名称" aria-label="股票搜索"><div id="matches"></div></div></div></div></header>
+<main><div class="row" id="shortcuts"></div>
+<section class="paper">
+<div class="row"><h2 id="stock">正在读取行情</h2><span id="gap"></span><div class="push row"><select id="rule" aria-label="判定版本"><option value="44">44 · 确认 K 全价相交</option><option value="39">39 · 线价在区内</option></select><label id="more"><input id="long" type="checkbox">补历史</label><select id="window" aria-label="显示范围"><option value="45">45 根</option><option value="85" selected>85 根</option><option value="165">165 根</option><option value="300">300 根</option><option value="3000">全部</option></select></div></div>
+<div id="legend" class="row"><label class="green"><input id="solid" type="checkbox" checked>━ 已成段</label><label class="amber"><input id="dash" type="checkbox" checked>┄ 未成段</label><label><input id="dots" type="checkbox" checked>○ 顶底</label><label class="blue"><input id="box" type="checkbox" checked>▧ 中枢</label><label><input id="ma" type="checkbox" checked><span style="color:#ab6d12">MA5</span> <span style="color:#8050a2">MA34</span></label><small class="push" id="stats"></small></div>
+<div id="chart"></div><div id="read"></div>
+<div class="row strip"><button id="back" aria-label="前一根">−1</button><input type="date" id="day" aria-label="截止日"><button id="next" aria-label="后一根">+1</button><input id="slide" type="range" aria-label="逐根回放" min="0"><button id="last">末根</button></div>
+<div id="dates" class="row"></div><div class="light" id="path"></div><div id="review414"></div></section>
+<div class="twocol"><article class="paper"><h3>顶底与连线　<small>按转折或确认日倒序</small></h3><div class="scroll"><table><thead><tr><th>起点</th><th>终点</th><th>转折 / 确认</th><th>判定</th></tr></thead><tbody id="edges"></tbody></table></div></article>
+<article class="paper"><h3>中枢证据　<small>独立于连线显示</small></h3><div class="scroll"><table><thead><tr><th>定线</th><th>黑 K</th><th>证据齐</th><th>上下轨区间</th><th>类别</th><th>起手</th><th>来源</th></tr></thead><tbody id="zones"></tbody></table></div></article></div>
+<details class="paper" open><summary>复核口径与范围</summary><p>第 44 版按确认 K 的最低到最高价与重叠区有交集判定，包含同价。重叠区由首 K 和破坏 K 的全价交集确定。黑 K、肉与非肉、上下轨和顶底仍分别核对。固定样本 5,216 只，31 只仍有断层，原有 14 只不再报断层，新增 8 只。统计变化不能直接等同于判对。</p>
+<p>价格先保留两位，再以收盘价计算均线并保留两位。第 39 版对照与第 44 版使用同一段日线。补历史时，计数与固定样本汇总可能不同。通过日期按钮回到当时可见的行情，非交易日回到最近的前一交易日。</p>
+<p>第 10 讲 01:41:47–01:49:49、第 11 讲 00:21:12–00:22:20。局部试画沿 MA5 与 MA34 的换侧方向，在转折时回找具备左右邻、实体越过均线的最近三 K 极值。遇同向 MA5 刷新再核转折。此处采用程序试算，未覆盖全部特殊顶底。</p>
+<p>第 13 讲 01:26:46–01:29:21。青色实线取自当前连续路径，橙色虚线保留局部检查未通过的连线。局部条件通过而未接入实线的点只列为待合检，不自动连线。断层后不跨接实线。临时起点不作来段已确认的证明。</p>
+<p>第 6 讲 00:40:15、第 7 讲 01:08:20–01:09:22、第 11 讲 01:42:20–01:46:38。两版均把确认 K 当天纳入反向检查，满足条件时允许以前一根为首个峰谷。起手三式之一和黑 K 齐备，正向一笔形成前已有反向就可判肉。区间按各自转折时的证据记录，已成段和局部试画可能取不同中枢，同向、同定线日且同轨的框合并。跟踪中的框可晚于局部转折，证据齐指初次具备取轨条件，当时区间可能随后续峰谷修订。断层前留档按撤回前最后一个交易日保存。断层后试画只列虚线。</p>
+<p>　<a href="第44版影线相交明细.csv">影线相交明细 ↗</a></p></details>
+</main>
+<script>
+const base39=(()=>{ /*BASE*/;return LineEngine})()
+const trial44=(()=>{ /*TRIAL*/;return LineEngine})()
+/*OVERLAY*/
+const market=/*DATA*/
+</script>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>n==null?'—':n.toFixed(2)
+const samples={
+'300993':['2024-11-14','2024-08-29','2024-09-06','2024-09-18','2024-09-20','2024-09-23','2024-09-25','2024-11-14','2025-04-10','2025-04-14','2025-05-22'],
+'300380':['2024-07-22','2024-07-08','2024-07-11','2024-07-16','2024-07-18','2024-07-22','2024-08-05','2024-08-29'],
+'300333':['2025-08-29','2025-08-14','2025-08-15','2025-08-27','2025-08-29','2025-09-11','2025-10-21','2025-12-22'],
+'002142':['2025-11-17','2025-04-14','2025-08-25','2025-09-12','2025-09-29','2025-10-13','2025-11-17'],
+'300943':['2025-06-18','2024-12-13','2025-03-25','2025-04-09','2025-04-14'],'301019':['2025-08-13','2024-11-29','2025-03-25','2025-04-09','2025-04-14'],'603119':['2026-10-28','2026-08-19','2026-09-23','2026-10-15','2026-10-19'],'002455':['2026-01-30','2025-11-21','2025-12-19'],
+'301012':['2025-04-14'],'301591':['2025-04-14'],'600499':['2025-04-14'],'600623':['2025-04-14'],'603089':['2025-04-14']}
+Object.assign(samples,{"002823": ["2025-04-15", "2025-03-24", "2025-03-27", "2025-03-28", "2025-03-31", "2025-04-14", "2025-07-24", "2025-08-20", "2025-08-25", "2025-10-24", "2025-11-03", "2025-11-06", "2025-11-13"], "000069": ["2026-12-11", "2025-04-09", "2025-04-15", "2025-04-16", "2025-04-22", "2025-05-28"], "000751": ["2026-12-11", "2024-11-27", "2024-12-05", "2024-12-06", "2024-12-12", "2024-12-13"], "000403": ["2026-12-11", "2025-07-15", "2025-07-21", "2025-07-22", "2025-08-08", "2025-08-13"], "000031": ["2026-12-11", "2026-07-24", "2026-08-06", "2026-08-07", "2026-08-12", "2026-09-28"], "000032": ["2026-06-26", "2026-06-08", "2026-06-23", "2026-06-24", "2026-06-25"], "000931": ["2026-08-31", "2026-07-30", "2026-08-12", "2026-08-13", "2026-08-27"], "603089": ["2025-04-14", "2025-03-20", "2025-03-26", "2025-03-28", "2025-04-09"], "603868": ["2026-01-12", "2025-12-16", "2025-12-31", "2026-01-05", "2026-01-09"]})
+let code,all,rows,pos,x,y,a,token=0
+const date=i=>a[i]?.time||'',tag=p=>date(p.i)+(p.d>0?' 顶':' 底'),show=i=>'<button data-day="'+date(i)+'">'+date(i)+'</button>'
+$('shortcuts').innerHTML=['000069','000751','000403','000031','000032','000931','603089','603868','300993','300380','300333','002142'].map((k,i)=>(i===0?'<small>影线</small>':i===4?'<small>四条实线</small>':i===8?'<small>旧作业</small>':'')+'<button data-stock="'+k+'">'+market[k][0]+'</button>').join('')
+async function load(k,cut){
+ const id=++token
+ $('matches').innerHTML='';$('search').value=''
+ const [name,prior,gap,changed,b64]=market[k]
+ const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0))
+ const json=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ if(id!==token)return
+ code=k
+ all=json.map(([n,o,h,l,c])=>({time:String(n).replace(/(....)(..)(..)/,'$1-$2-$3'),o:o/100,h:h/100,l:l/100,c:c/100}))
+ $('stock').textContent=name+'　'+k
+ $('more').style.display=prior?'':'none';$('long').checked=!!prior&&k==='300993'
+ document.querySelectorAll('[data-stock]').forEach(b=>b.classList.toggle('active',b.dataset.stock===code))
+ start(cut||samples[k]?.[0]||gap||all.at(-1).time)
+}
+function start(d){
+ rows=all.slice($('long').checked?0:market[code][1])
+ $('day').min=rows[34]?.time||rows[0].time;$('day').max=rows.at(-1).time
+ $('slide').min=Math.min(34,rows.length-1);$('slide').max=rows.length-1
+ seek(d)
+}
+function seek(d){render(rows.findLastIndex(q=>q.time<=d))}
+function render(i){
+ pos=Math.min(rows.length-1,Math.max(+$('slide').min,i));$('slide').value=pos;$('day').value=rows[pos].time
+ $('back').disabled=pos===+$('slide').min;$('next').disabled=pos===rows.length-1
+ const trial=$('rule').value==='44',E=trial?trial44:base39
+ x=E.study(rows.slice(0,pos+1),{structure38:true,outsideReview:true,guardBeforeCross:true,earlyRail:'wide'})
+ a=x.a;y=overlay39(E,x,true)
+ $('gap').textContent=x.gaps.length?'断层 '+date(x.gaps[0].t):''
+ const days=[]
+ const proof=x.segments.map(s=>s.to.z).filter(z=>z?.five&&z.method.startsWith('5K')).reverse().map(z=>{
+ const q=a[z.k],f=z.five,lo=f.lo,hi=f.hi
+ const how=Math.max(q.o,q.c)<lo?'上影线':Math.min(q.o,q.c)>hi?'下影线':'实体'
+ const touch=q.h===lo||q.l===hi?' · 同价':''
+ return '<tr><td>'+show(z.k)+'</td><td>'+fmt(q.l)+'–'+fmt(q.h)+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td><td class="green">'+how+touch+'</td><td>'+fmt(z.line)+'</td><td>'+date(f.first)+' / '+date(f.broken)+'</td><td>'+date(z.black)+'</td></tr>'
+ })
+ $('review414').innerHTML='<h3>已成段的 5K 重叠　<small>影线接触边界就算相交，线价单列</small></h3><div class="scroll"><table><thead><tr><th>确认 K</th><th>最低至最高</th><th>首 K 与破坏 K 交集</th><th>相交部分</th><th>中枢线价</th><th>首 K / 破坏 K</th><th>黑 K</th></tr></thead><tbody>'+proof.join('')+'</tbody></table></div>'
+ const e=y.edges.filter(h=>!h.solid),d=e.filter(q=>q.reason!=='局部条件待合检')
+ $('stats').textContent='实线 '+x.segments.length+'　虚线 '+d.length+(y.virtual.length?'（含断层后 '+y.virtual.length+'）':'')+'　待合检 '+(e.length-d.length)+'　中枢 '+y.zones.length
+ $('dates').innerHTML=[...new Set([...(samples[code]||[]),...days,market[code][2]].filter(Boolean))].sort().map(t=>'<button data-day="'+t+'" class="'+(t===date(pos)?'active':'')+'">'+t+'</button>').join('')
+ const pp=x.points.slice(-7)
+ $('path').textContent='连续路径　'+(pp.map(p=>tag(p)+(!p.z?'（临时起点）':'')).join(' → ')||'暂无连续路径')+'　 ·　样本始于 '+date(0)
+ const lines=x.segments.map(s=>({p:s.from,q:s.to,solid:true,reason:'已成段'})).concat(e).sort((f,g)=>g.q.t-f.q.t)
+ $('edges').innerHTML=lines.map(({p,q,solid,reason})=>'<tr><td>'+tag(p)+'</td><td>'+tag(q)+'</td><td>'+show(q.t)+'</td><td class="'+(solid?'green':reason==='局部条件待合检'?'muted':'amber')+'">'+reason+'</td></tr>').join('')||'<tr><td colspan="4">暂无线段</td></tr>'
+ $('zones').innerHTML=[...y.zones].sort((a,b)=>b.ready-a.ready).map(z=>'<tr><td>'+date(z.k)+'</td><td>'+date(z.black).slice(5)+'</td><td>'+show(z.ready)+'</td><td>'+fmt(z.bottom)+'–'+fmt(z.top)+'</td><td class="blue">'+(z.visible?'肉':'非肉')+'</td><td>'+z.method+'</td><td title="'+z.sources.join(' / ')+'">'+z.source+'</td></tr>').join('')||'<tr><td colspan="7">暂未检出完整中枢</td></tr>'
+ plot()
+}
+function plot(){
+ if(!a)return
+ const first=Math.max(0,a.length-Number($('window').value)),bars=a.slice(first),W=Math.max(310,$('chart').clientWidth),H=W<600?300:375
+ const right=W-56,step=(right-12)/bars.length,X=i=>12+(i-first+.5)*step
+ const values=bars.flatMap(q=>[q.h,q.l,...($('ma').checked?[q.m,q.s]:[])]).filter(Number.isFinite)
+ const lo=Math.min(...values),hi=Math.max(...values),Y=v=>H-52-(v-lo)*(H-84)/Math.max(.01,hi-lo)
+ const text=(x,y,t,c='#536978',anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+anchor+'" stroke="white" stroke-width="3" paint-order="stroke">'+t+'</text>'
+ const line=(i,v,j,b,c,w=1,attr='')=>'<path d="M'+X(i)+' '+Y(v)+'L'+X(j)+' '+Y(b)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+attr+'/>'
+ let g='<defs><clipPath id="crop"><rect width="'+right+'" height="'+(H-20)+'"/></clipPath></defs>'
+ for(let j=0;j<=4;j++){
+   let v=lo+(hi-lo)*j/4
+   g+=line(first-.5,v,pos+.5,v,'#e6edf2')+text(right+6,Y(v)+4,fmt(v),'#617781','start')
+ }
+ for(let i=pos;i>=first;i-=Math.ceil(95/step))if(X(i)>35||i===pos)g+=text(Math.max(44,Math.min(right-21,X(i))),H-5,date(i))
+ g+='<g clip-path="url(#crop)">'
+ if($('box').checked)for(const z of y.zones){
+  const start=Math.min(z.k0,...z.src),end=Math.max(z.ready,...z.src)
+  if(end<first)continue
+  g+='<rect data-origin="'+z.source+'" data-zone="'+date(z.k)+'" x="'+(X(start)-step/2)+'" y="'+Y(z.top)+'" width="'+((end-start+1)*step)+'" height="'+Math.max(2,Y(z.bottom)-Y(z.top))+'" fill="#458fd51c" stroke="#4188c2" stroke-width="1.1"><title>'+date(z.k)+'　'+fmt(z.bottom)+'–'+fmt(z.top)+'　'+z.source+'</title></rect>'
+ }
+ for(let i=first;i<=pos;i++){
+   const r=a[i],c=r.c>=r.o?'#d75557':'#238a76'
+   g+=line(i,r.l,i,r.h,c)+line(i,r.o,i,r.c===r.o?r.c+(hi-lo)/500:r.c,c,Math.min(12,Math.max(1,step*.58)))
+ }
+ if($('ma').checked)for(const [k,c] of [['m','#db942a'],['s','#9267b2']]){
+  g+='<polyline fill="none" stroke="'+c+'" stroke-width="1.6" points="'+bars.map((p,i)=>p[k]==null?'':X(first+i)+','+Y(p[k])).join(' ')+'"/>'
+ }
+ if($('solid').checked)for(const {from:p,to:q} of x.segments)if(q.i>=first)g+=line(p.i,p.price,q.i,q.price,'#00655b',2.5,'data-solid="'+date(p.i)+'/'+date(q.i)+'"')
+ if($('dash').checked)for(const {p,q,solid,reason} of y.edges)if(!solid&&q.i>=first&&reason!=='局部条件待合检')g+=line(p.i,p.price,q.i,q.price,'#c86422',2.2,'stroke-dasharray="6 4" data-dash="'+date(p.i)+'/'+date(q.i)+'"')
+ const labels=[]
+ if($('dots').checked)for(const p of y.points){
+   if(p.i<first)continue
+   const c=p.confirmed?'#00655b':'#a44913',cx=X(p.i),cy=Y(p.price),x=Math.max(41,Math.min(right-41,cx))
+   g+='<circle data-point="'+date(p.i)+'" cx="'+cx+'" cy="'+cy+'" r="3.3" stroke="'+c+'" stroke-width="1.8" fill="white"/>'
+   if(bars.length>190)continue
+   let py=cy+(p.d>0?-11:18)
+   if(labels.some(([b,t])=>Math.abs(b-x)<82&&Math.abs(t-py)<16))py+=p.d>0?-15:15
+   if(py<11||py>H-20||labels.some(([b,t])=>Math.abs(b-x)<82&&Math.abs(t-py)<16))continue
+   g+=text(x,py,date(p.i).slice(5)+(p.d>0?'顶 ':'底 ')+fmt(p.price),c)
+   labels.push([x,py])
+ }
+ g+='</g><path id="cursor" stroke="#516e82" stroke-dasharray="3 4"/>'
+ $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="font:12px Microsoft YaHei,sans-serif" role="img" aria-label="日线、实线、虚线及中枢">'+g+'</svg>'
+ const read=i=>{let b=a[i];$('read').textContent=b.time+'　开 '+fmt(b.o)+'　高 '+fmt(b.h)+'　低 '+fmt(b.l)+'　收 '+fmt(b.c)+'　MA5 '+fmt(b.m)+'　MA34 '+fmt(b.s)}
+ read(pos)
+ $('chart').onpointermove=e=>{let j=Math.min(pos,Math.max(first,first+Math.floor((e.clientX-$('chart').getBoundingClientRect().left-12)/step)));read(j);$('cursor').setAttribute('d','M'+X(j)+' 10V'+(H-22))}
+ $('chart').onpointerleave=()=>{read(pos);$('cursor').setAttribute('d','')}
+}
+$('search').oninput=()=>{const s=$('search').value.trim().toLowerCase()
+ $('matches').innerHTML=!s?'':Object.keys(market).filter(k=>(k+market[k][0]).toLowerCase().includes(s)).slice(0,24).map(k=>'<button data-stock="'+k+'">'+k+'　'+market[k][0]+'</button>').join('')||'<small>未找到匹配股票</small>'
+}
+$('search').onkeydown=e=>{if(e.key==='Enter')$('matches').querySelector('button')?.click();if(e.key==='Escape')$('matches').innerHTML=''}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button')
+ if(!e.target.closest('.lookup'))$('matches').innerHTML=''
+ if(b?.dataset.stock)load(b.dataset.stock)
+ if(b?.dataset.day)seek(b.dataset.day)
+})
+$('long').onchange=()=>start(date(pos))
+$('rule').onchange=()=>render(pos)
+$('day').onchange=()=>{if($('day').value)seek($('day').value)}
+$('back').onclick=()=>render(pos-1);$('next').onclick=()=>render(pos+1);$('last').onclick=()=>render(rows.length-1)
+$('slide').oninput=()=>render(+$('slide').value)
+for(let k of ['solid','dots','dash','ma','box','window'])$(k).onchange=plot
+window.onresize=plot
+load(Object.hasOwn(market,location.hash.slice(1))?location.hash.slice(1):'000069')
+</script></html>
